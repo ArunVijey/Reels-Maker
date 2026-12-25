@@ -1,0 +1,29 @@
+{
+ "forum": "r/officerevenge",
+ "user": "u/lasagna_wednesday",
+ "letter": "L",
+ "title": "Somebody at work stole my lunch every single day for a month.",
+ "second": "So I started cooking for him.",
+ "lines": [
+  ["Somebody at work stole my lunch every single day for a month.", "fed up, hooking you"],
+  ["So I started cooking for him.", "sly, with a knowing little smile"],
+  ["See, I'd already complained to my manager, and he just laughed and said, \"It's a sandwich. Get over it.\"", "annoyed, then a smug dismissive imitation for the quoted words"],
+  ["So I got over it, and I stopped making sandwiches.", "pretending to be reasonable, up to something"],
+  ["Monday I brought slow cooked lamb curry, and by noon it was gone.", "relishing the food, then dry"],
+  ["Tuesday was garlic butter shrimp, and Wednesday was my grandmother's lasagna.", "building up, proud, showing off"],
+  ["I kept that up for three weeks, and I never said one word about it.", "conspiratorial, sharing a secret"],
+  ["Then one Monday, I put a plain cheese sandwich in the fridge.", "innocent, deadpan"],
+  ["That afternoon we had a staff meeting, the whole office, even the owner.", "building suspense, excited"],
+  ["At the end, my manager looked right at me, kind of annoyed, and said,", "building suspense, leaning in"],
+  ["\"So what happened to the lamb curry?\"", "imitating an annoyed, disappointed manager, clear words"],
+  ["The entire room went quiet, and the owner slowly put down her pen.", "hushed, savouring the silence"],
+  ["You could actually watch him realize what he just said.", "gleeful, half laughing"],
+  ["So I smiled at him and said, \"It's a sandwich. Get over it.\"", "smug and triumphant, savouring every word of the quote"]
+ ],
+ "pairs": [[0, 1], [9, 10], [3, 4]],
+ "music": "investigations.mp3",
+ "hush": [10, 11],
+ "punch": 10,
+ "art": [{"name": "sandwich", "line": 7, "word": 6}, {"name": "curry", "line": 10, "word": 0}, {"name": "sandwich", "line": 13, "word": 7}],
+ "clip": "seconds 188 to 235 of the gameplay video"
+}

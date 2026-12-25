@@ -11,35 +11,39 @@ const SECOND = timing.lines[1].start;
 const ACCENT = "#ffe135";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-const Card = ({ t }: { t: number }) => {
+export type Post = { letter: string; forum: string; user: string; title: string; second: string };
+const PARKING: Post = { letter: "P", forum: "r/pettyparking", user: "u/lot_nineteen", title: "My neighbour stole my parking spot every day for a year.", second: "So I gave it to him." };
+
+// Card and Caption are shared with Story.tsx.
+export const Card = ({ t, post = PARKING, second = SECOND, leaves = CARD_OUT }: { t: number; post?: Post; second?: number; leaves?: number }) => {
   const f = useCurrentFrame();
   const pop = spring({ frame: f + 2, fps: FPS, config: { damping: 12, stiffness: 220, mass: 0.6 } }); // already there on frame 0
-  const out = interpolate(t, [CARD_OUT - 0.04, CARD_OUT + 0.2], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const more = interpolate(t, [SECOND - 0.08, SECOND + 0.12], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) }); // the second half of the hook, as it is spoken
+  const out = interpolate(t, [leaves - 0.04, leaves + 0.2], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const more = interpolate(t, [second - 0.08, second + 0.12], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) }); // the second half of the hook, as it is spoken
   if (out >= 1) return null;
   return (
     <div style={{ position: "absolute", left: 70, right: 70, top: 560, padding: "46px 52px 52px", borderRadius: 48, background: "#fff", color: "#14181b", fontFamily: plain, boxShadow: "0 30px 80px rgba(0,0,0,.45)", opacity: 1 - out, transform: `translateY(${-out * 260}px) scale(${(0.84 + 0.16 * pop) * (1 - 0.12 * out)})` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-        <div style={{ width: 92, height: 92, borderRadius: 46, background: "#2f6f62", color: "#fff", fontWeight: 800, fontSize: 50, display: "flex", alignItems: "center", justifyContent: "center" }}>P</div>
+        <div style={{ width: 92, height: 92, borderRadius: 46, background: "#2f6f62", color: "#fff", fontWeight: 800, fontSize: 50, display: "flex", alignItems: "center", justifyContent: "center" }}>{post.letter}</div>
         <div>
-          <div style={{ fontWeight: 800, fontSize: 40 }}>r/pettyparking</div>
-          <div style={{ fontWeight: 500, fontSize: 32, color: "#66747c" }}>u/lot_nineteen</div>
+          <div style={{ fontWeight: 800, fontSize: 40 }}>{post.forum}</div>
+          <div style={{ fontWeight: 500, fontSize: 32, color: "#66747c" }}>{post.user}</div>
         </div>
       </div>
-      <div style={{ marginTop: 34, fontWeight: 800, fontSize: 70, lineHeight: 1.18, letterSpacing: -1, textWrap: "balance" }}>My neighbour stole my parking spot every day for a year.</div>
+      <div style={{ marginTop: 34, fontWeight: 800, fontSize: 70, lineHeight: 1.18, letterSpacing: -1, textWrap: "balance" }}>{post.title}</div>
       <div style={{ overflow: "hidden", height: 110 * more, opacity: more }}>
-        <div style={{ paddingTop: 28, fontWeight: 700, fontSize: 58, lineHeight: 1.3, color: "#c8401f" }}>So I gave it to him.</div>
+        <div style={{ paddingTop: 28, fontWeight: 700, fontSize: 58, lineHeight: 1.3, color: "#c8401f" }}>{post.second}</div>
       </div>
     </div>
   );
 };
 
-const Caption = ({ c, t }: { c: Chunk; t: number }) => {
+export const Caption = ({ c, t, most = Infinity }: { c: Chunk; t: number; most?: number }) => {
   const k = interpolate(t - c.from, [0, 0.11], [0, 1], { ...clamp, easing: Easing.out(Easing.back(2.2)) });
   const said = c.words.filter((w) => t >= w.t - 0.005).length - 1;
   return (
     <div style={{ position: "absolute", left: 70, right: 70, top: 660, height: 600, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignContent: "center", columnGap: 30, rowGap: 6, fontFamily: heavy, fontWeight: 900, fontSize: c.big ? 132 : c.words.map((w) => w.w).join(" ").length >= 12 ? 96 : 112, lineHeight: 1.12, textTransform: "uppercase", transform: `scale(${0.82 + 0.18 * k})` }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignContent: "center", columnGap: 30, rowGap: 6, fontFamily: heavy, fontWeight: 900, fontSize: Math.min(most, c.big ? 132 : c.words.map((w) => w.w).join(" ").length >= 12 ? 96 : 112), lineHeight: 1.12, textTransform: "uppercase", transform: `scale(${0.82 + 0.18 * k})` }}>
         {c.words.map((w, i) => (
           <span key={i} style={{ whiteSpace: "nowrap", color: i === Math.max(0, said) ? ACCENT : "#fff", WebkitTextStroke: "20px #0b0b0d", paintOrder: "stroke fill", textShadow: "0 10px 22px rgba(0,0,0,.45)" }}>
             {w.w}

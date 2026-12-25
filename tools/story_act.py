@@ -9,18 +9,18 @@ here = Path(__file__).parent
 os.environ["HF_HOME"] = str(here / "models/hf")
 import numpy as np, soundfile as sf, torch
 sys.path.insert(0, str(here))
-from story_lines import LINES, STYLE, PAIRS
+from story_lines import LINES, STYLE, PAIRS, TAKES as FOLDER
 from voxcpm import VoxCPM
 TAKES, SPEED = 8, 1.18
 FFMPEG = here.parent / "node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe"
 extra = "--extra" in sys.argv
 start_at = next((int(x[7:]) for x in sys.argv if x.startswith("--from=")), None)     # sixteen more takes numbered from here
 m = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False, optimize=False)
-out = here / "models/acting/story"; out.mkdir(parents=True, exist_ok=True)
+out = here / "models/acting" / FOLDER; out.mkdir(parents=True, exist_ok=True)
 raw = Path(tempfile.mkdtemp()) / "raw.wav"
 pairs = sys.argv[1:2] == ["pairs"]
 if pairs:
-    out = here / "models/acting/story_pairs"; out.mkdir(exist_ok=True)
+    out = here / "models/acting" / f"{FOLDER}_pairs"; out.mkdir(exist_ok=True)
     jobs = [(a, f"{LINES[a][0]} {LINES[b][0]}", STYLE + f"{LINES[a][1][len(STYLE):]}, then {LINES[b][1][len(STYLE):]}") for i, (a, b) in enumerate(PAIRS) if len(sys.argv) < 3 or i >= int(sys.argv[2])]
 else: jobs = [(n, *LINES[n]) for n in [int(x) for x in sys.argv[1:] if not x.startswith("--")] or range(len(LINES))]
 for n, say, how in jobs:

@@ -80,6 +80,13 @@ Finished: `out/story/parking-spot.mp4`, with the post caption and credits in `ou
 - Effects: `public/sfx/` pop, whoosh-slow-soft, thud (sfx-kit, CC0). Fonts: Montserrat and Inter (SIL Open Font License). The forum and username on the card are invented.
 - **Every post must carry all three credits in `out/story/caption.txt`.**
 
+### More story reels
+The same reel for any story: put `STORY=NAME` in front of the commands above, and nothing of the parking story is touched. First made this way: `lunch-thief`.
+1. `stories/NAME/story.json`: the card, the lines and how each is acted, which lines are acted in pairs, music file, `hush` (first and last line without music), `punch` (the line that zooms) and `art` (drawings from `src/story/Story.tsx`, each shown from a given word).
+2. Voice: `STORY=NAME .../python tools/story_act.py`, then `pairs`, `story_split.py`, `join_takes.py listen story-NAME`, `story_takes.py`. Chosen takes go in `stories/NAME/cast.json`. Then `story_join.py`, `align.py NAME`, `story_join.py copy`.
+3. Footage: `npx remotion ffmpeg -ss START -i tools/models/story-source/parkour.mp4 -t 47 -an -r 60 -c:v libx264 -preset medium -crf 23 -g 30 -pix_fmt yuv420p public/stories/NAME/clip.mp4`. Used so far: 282.5 to 325 (parking), 188 to 235 (lunch-thief).
+4. `STORY=NAME .../python tools/story_mix.py`, then `STORY=NAME bash tools/story.sh`, which writes `out/stories/NAME/NAME.mp4`. Captions break by themselves.
+
 ## Set up on a new computer
 Needs Node.js and Python 3.13. Run from this folder, in Git Bash:
 ```bash

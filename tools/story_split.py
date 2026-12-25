@@ -5,11 +5,11 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 here = Path(__file__).parent; sys.path.insert(0, str(here))
-from story_lines import LINES, PAIRS, half, norm
+from story_lines import LINES, PAIRS, TAKES, half, norm
 acting = here / "models/acting"; m = WhisperModel("small.en", device="cpu", compute_type="int8", download_root=str(here / "models/whisper"))
 kept = 0
 for p, (a, b) in enumerate(PAIRS):
-    for f in sorted((acting / "story_pairs").glob(f"{a:02d}_*.wav")):
+    for f in sorted((acting / f"{TAKES}_pairs").glob(f"{a:02d}_*.wav")):
         x, sr = sf.read(f, dtype="float32"); k = int(f.stem.split("_")[1]); h = sr // 100
         y = np.interp(np.arange(int(len(x) * 16000 / sr)) * sr / 16000, np.arange(len(x)), x).astype(np.float32)
         words = [w for s in m.transcribe(y / (np.abs(y).max() + 1e-6), word_timestamps=True, condition_on_previous_text=False)[0] for w in s.words]
@@ -29,5 +29,5 @@ for p, (a, b) in enumerate(PAIRS):
                 j = e
             j += 1
         if best[0] < 4: continue
-        c = best[1] * h; sf.write(acting / "story" / f"{a:02d}_{half(p, k)}.wav", x[:c], sr); sf.write(acting / "story" / f"{b:02d}_{half(p, k)}.wav", x[c:], sr); kept += 1
-print("split", kept, "of", len(list((acting / "story_pairs").glob("*.wav"))))
+        c = best[1] * h; sf.write(acting / TAKES / f"{a:02d}_{half(p, k)}.wav", x[:c], sr); sf.write(acting / TAKES / f"{b:02d}_{half(p, k)}.wav", x[c:], sr); kept += 1
+print("split", kept, "of", len(list((acting / f"{TAKES}_pairs").glob("*.wav"))))

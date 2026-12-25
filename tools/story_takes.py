@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 here = Path(__file__).parent; sys.path.insert(0, str(here))
 from act import acting
-from story_lines import LINES, ends, norm
+from story_lines import LINES, TAKES, ends, norm
 def speaker(files):
     """How much each file sounds like the approved sample (cosine of voiceprints; the same speaker is about 0.85 and up)."""
     import librosa
@@ -36,12 +36,12 @@ def check(f):
     r["wpm"] = round(60 * len(LINES[n][0].split()) / max(.1, r["span"] - sum(max(0, int(x) - 20) for x in runs) / 100))     # as story_join.py cuts it: pauses capped at 0.2 s
     return f.stem, r
 if __name__ == "__main__":
-    heard = json.loads((acting / "story.heard.json").read_text())
-    with ProcessPoolExecutor(8) as p: res = dict(p.map(check, sorted((acting / "story").glob("*.wav"))))
-    for k, s in zip(res, speaker([acting / "story" / f"{k}.wav" for k in res])): res[k]["spk"] = s
+    heard = json.loads((acting / f"{TAKES}.heard.json").read_text())
+    with ProcessPoolExecutor(8) as p: res = dict(p.map(check, sorted((acting / TAKES).glob("*.wav"))))
+    for k, s in zip(res, speaker([acting / TAKES / f"{k}.wav" for k in res])): res[k]["spk"] = s
     for k, r in res.items():
         want = [norm(w) for w in LINES[int(k[:2])][0].split()]; got = [norm(w[0]) for w in heard[k]]
         r["ok"] = "".join(want) == "".join(got); r["heard"] = " ".join(w[0] for w in heard[k])
-    (acting / "story.pick.json").write_text(json.dumps(res, indent=0))
+    (acting / f"{TAKES}.pick.json").write_text(json.dumps(res, indent=0))
     for k, r in res.items():
         print(k, "OK " if r["ok"] else "BAD", f"pitch={r['pitch']} top={r['top']} range={r['range']} db={r['db']} spk={r['spk']} wpm={r['wpm']} span={r['span']} tail={r['tail']} end={r['end_db']} pause={r['pause']} clip={r['clip']}", "" if r["ok"] else r["heard"])

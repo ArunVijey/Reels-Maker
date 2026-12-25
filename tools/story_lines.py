@@ -1,5 +1,10 @@
-"""The parking spot story: what is said (the approved script, word for word) and how each line is acted."""
-import re
+"""What is said, word for word, and how each line is acted: the parking spot story, or stories/NAME/story.json when STORY=NAME is set."""
+import json, os, re
+from pathlib import Path
+
+STORY = os.environ.get("STORY", "parking")
+ROOT = Path(__file__).parent.parent; HOME = ROOT / "stories" / STORY
+TAKES = "story" if STORY == "parking" else f"story-{STORY}"     # folder of takes in models/acting
 
 def norm(s):
     """A word as compared between the script and what a transcriber writes."""
@@ -29,4 +34,7 @@ LINES = [(say, STYLE + how) for say, how in [
  ('So I asked him, "Didn\'t you see their name on it?"', "smug and triumphant, savouring every word of the question"),
 ]]
 PAIRS = [(0, 1), (5, 6), (11, 12), (1, 2), (4, 5), (7, 8), (13, 14)]     # lines also acted two at a time (story_act.py pairs)
+if STORY != "parking":
+    SPEC = json.loads((HOME / "story.json").read_text(encoding="utf8"))
+    LINES = [(say, STYLE + how) for say, how in SPEC["lines"]]; PAIRS = [tuple(p) for p in SPEC["pairs"]]
 def half(pair, k): return 20 + k + (20 if pair > 2 else 0)     # take number of a half cut from pair number `pair`, take k
