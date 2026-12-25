@@ -43,6 +43,17 @@ Typeface: Anybody (SIL Open Font License, `public/Anybody-OFL.txt`).
 - Greenhouse, Public domain: https://commons.wikimedia.org/wiki/File:1937_(Apr_1)_Const_of_Greenhouse_on_wing_No_3_of_south_bldg,_inside_glass_work_USDA_Construction_Photo_Collection_(1)_(50834363733).jpg
 - Box, Public domain: https://commons.wikimedia.org/wiki/File:Open_cardboard_box_husky.png
 
+### 3D rocket reel (in progress)
+Samples: `out/rocket/`. World, character and camera: `src/rocket3d/`. Everything on screen is timed from the spoken words in `src/rocket3d/timing.json`.
+1. Act the lines: `tools/act.py` (direction for each line is in the file). Choose takes in `tools/casts.json`, join with `tools/join_takes.py`.
+2. Word times: `tools/align.py`. Music and effects: `tools/score.py`.
+3. Render: `bash tools/rocket.sh OUT.mp4 rocket/clip.wav 40`. Check stills with `tools/look.sh`.
+
+- Voice: Qwen3-TTS (Apache 2.0), matched to one narrator with Chatterbox (MIT, `tools/models/venv-chatter`). Word times: wav2vec2 (Apache 2.0).
+- Music: 'Uprising', 'Juggernaut' and 'Wildflowers' by Scott Buckley, released under CC-BY 4.0, cut and re-levelled here. https://www.scottbuckley.com.au/library/uprising, /juggernaut, /wildflowers
+- **Every post using this music must credit it in the caption**, for example: 'Uprising' by Scott Buckley, released under CC-BY 4.0. www.scottbuckley.com.au
+- Sound effects: original, made in `tools/score.py`. Fonts: Archivo and IBM Plex Mono (SIL Open Font License).
+
 ## Set up on a new computer
 Needs Node.js and Python 3.13. Run from this folder, in Git Bash:
 ```bash

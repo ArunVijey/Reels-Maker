@@ -8,12 +8,18 @@
     "laptop": "remotion render src/index.ts Laptop out/laptop-reel.mp4 --crf=17 --color-space=bt709 --pixel-format=yuv420p --concurrency=24 --log=error"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "@remotion/cli": "^4.0.551",
     "@remotion/google-fonts": "^4.0.551",
+    "@remotion/three": "^4.0.551",
     "@types/react": "^19.3.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.551",
+    "three": "^0.187.0",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0"
   }
 }
