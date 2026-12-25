@@ -4,6 +4,7 @@ import { TOTAL } from "./editorData";
 import { Laptop } from "./Laptop";
 import { Niche, seconds, type Id } from "./niche/Niche";
 import { Rocket3D } from "./rocket3d/Rocket3D";
+import { TAIL } from "./rocket3d/second";
 import rocketTime from "./rocket3d/timing.json";
 import { DURATION, FPS, Reel } from "./Reel";
 
@@ -15,6 +16,6 @@ export const Root = () => (
     {(["hook", "mistake", "history", "ai"] as Id[]).map((id) => (
       <Composition key={id} id={`niche-${id}`} component={Niche} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(seconds(id) * 30)} defaultProps={{ id, sound: true }} />
     ))}
-    <Composition id="rocket" component={Rocket3D} width={1080} height={1920} fps={60} durationInFrames={Math.ceil(rocketTime.dur * 60)} defaultProps={{ passes: 24, sound: null, words: true }} />
+    <Composition id="rocket" component={Rocket3D} width={1080} height={1920} fps={60} durationInFrames={Math.ceil((rocketTime.dur + TAIL) * 60)} defaultProps={{ passes: 24, sound: null, words: true }} />
   </>
 );

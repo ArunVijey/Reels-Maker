@@ -2,13 +2,15 @@ import * as THREE from "three";
 import { back, clamp, drift, inE, inOut, keys, mix, outE, poses, ramp, rnd, smooth } from "./ease";
 import type { Look, Rig, Shot } from "./lens";
 import { AMBER, CALM, CREAM, INK, box, buildBeam, buildConsole, buildEcho, buildFlame, buildGantry, buildRocket, buildSky, buildSmoke, buildTape, buildVenus, cyl, glow, group, lathe, mat, mats, mesh, paint, type Mood } from "./props";
+import { buildSecond } from "./second";
 import { word, line, type Timing } from "./words";
+
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const PAD = V(0, -1.15, -33), HIGH = V(0, 420, -80);       // the launch pad, and the place high above it
 const mood = (o: Partial<Mood>): Mood => ({ ...CALM, ...o });
-type Cam = { at: THREE.Vector3; to: THREE.Vector3; fov: number; focus?: number; aperture?: number; roll?: number; shake?: number };
-type Scene = { from: number; cam: (t: number) => Cam; inside: boolean };
+export type Cam = { at: THREE.Vector3; to: THREE.Vector3; fov: number; focus?: number; aperture?: number; roll?: number; shake?: number };
+export type Scene = { name?: string; from: number; cam: (t: number) => Cam; inside: boolean };
 
 export const buildFilm = (gl: THREE.WebGLRenderer, T: Timing): Rig => {
   const w = (n: number, s: string, k = 0) => word(T, n, s, k), L = (n: number) => line(T, n);
@@ -72,22 +74,29 @@ export const buildFilm = (gl: THREE.WebGLRenderer, T: Timing): Rig => {
   let stage = { c: V(0, 0.5, 0), r: 2.6, dome: 0.9 }; const KEY = V(-2.0, 3.4, 3.0);
 
   /* ---- the story, in seconds ---- */
-  const drop = w(0, "symbol") + 0.12, pull = w(0, "helped") - 0.12, l1 = L(1).start - 0.1, burn = w(1, "Mariner") - 0.18, go = w(1, "lifts") - 0.02, sun = w(1, "for") - 0.06, l2 = L(2).start - 0.12, lose = w(2, "loses"), hush = w(2, "signal") - 0.1, l3 = L(3).start - 0.1, comp = w(3, "computer") - 0.1, l4 = L(3).end + 0.5;
+  const drop = w(0, "symbol") + 0.12, pull = w(0, "helped") - 0.12, l1 = L(1).start - 0.1, burn = w(1, "Mariner") - 0.18, go = w(1, "lifts") - 0.02, sun = w(1, "for") - 0.06, l2 = L(2).start - 0.12, lose = w(2, "loses"), hush = w(2, "signal") - 0.1, l3 = L(3).start - 0.1, comp = w(3, "computer") - 0.1;
   const SKIP = 30;                                       // the cut to the climb jumps ahead a little
   const rise = (t: number) => { const u = Math.max(0, t - go); return 2.9 * u * u + 1.4 * u ** 3; };
 
+  const showR = (c: CanvasRenderingContext2D, t: number, open: boolean, k = 1) => {     // the letter from the equation, with or without its bar
+    const small = (s: string, x: number, y: number, a = 0.5, px = 30) => { c.globalAlpha = a * k; c.fillStyle = "#FFB43C"; c.font = `600 ${px}px 'IBM Plex Mono'`; c.textAlign = "left"; c.fillText(s, x, y); }; small("GUIDANCE  EQ. 4", 84, 98, 0.6); small("VELOCITY, SMOOTHED", 84, 668, 0.45); small("n", 640, 540, 1, 130);
+    c.globalAlpha = k; c.fillStyle = "#FFC04A"; c.font = "700 440px 'IBM Plex Mono'"; c.textAlign = "center"; c.fillText("R", 478, 560); c.beginPath(); c.arc(478, 226, 22, 0, 7); c.fill();
+    if (open) { c.globalAlpha = (0.5 + 0.35 * Math.sin((t - drop) * 9)) * Math.min(1, k * 2); c.setLineDash([16, 14]); c.lineWidth = 6; c.strokeStyle = "#FFB43C"; c.strokeRect(340, 142, 276, 42); c.setLineDash([]); }
+  };
   const draw = (c: CanvasRenderingContext2D, t: number) => {     // what the console shows
     c.fillStyle = "#0a0a0c"; c.fillRect(0, 0, 1024, 740); const g = c.createRadialGradient(512, 370, 60, 512, 370, 620); g.addColorStop(0, "rgba(255,150,20,.13)"); g.addColorStop(1, "rgba(255,150,20,0)"); c.fillStyle = g; c.fillRect(0, 0, 1024, 740); c.textBaseline = "alphabetic"; c.textAlign = "left";
     const small = (s: string, x: number, y: number, a = 0.5, px = 30) => { c.globalAlpha = a; c.fillStyle = "#FFB43C"; c.font = `600 ${px}px 'IBM Plex Mono'`; c.fillText(s, x, y); };
-    if (t < hush) { small("GUIDANCE  EQ. 4", 84, 98, 0.6); small("VELOCITY, SMOOTHED", 84, 668, 0.45); small("n", 640, 540, 1, 130);
-      c.globalAlpha = 1; c.fillStyle = "#FFC04A"; c.font = "700 440px 'IBM Plex Mono'"; c.textAlign = "center"; c.fillText("R", 478, 560); c.beginPath(); c.arc(478, 226, 22, 0, 7); c.fill();
-      if (t > drop + 0.05) { c.globalAlpha = 0.5 + 0.35 * Math.sin((t - drop) * 9); c.setLineDash([16, 14]); c.lineWidth = 6; c.strokeStyle = "#FFB43C"; c.strokeRect(340, 142, 276, 42); c.setLineDash([]); } }
+    if (t < hush) showR(c, t, t > drop + 0.05);
+    else if (t >= second.from) second.draw(c, t);
     else if (t < comp) { const n = clamp((t - hush) / 0.25); for (let i = 0; i < 900; i++) { const f = Math.floor(t * 24); c.globalAlpha = 0.55 * rnd(i + f * 91) * (1.1 - 0.75 * n); c.fillStyle = "#FFB43C"; c.fillRect(rnd(i * 3 + f) * 1024, Math.floor(rnd(i * 7 + f * 3) * 74) * 10, 10 + rnd(i + f) * 60, 5); }
       c.globalAlpha = Math.floor((t - hush) * 3.2) % 2 ? 0.25 : 1; c.fillStyle = "#FFC04A"; c.textAlign = "center"; c.font = "700 128px 'IBM Plex Mono'"; c.fillText("NO", 512, 340); c.fillText("SIGNAL", 512, 480); }
     else { small("ONBOARD COMPUTER", 84, 98, 0.7); const s = "IN CONTROL".slice(0, Math.floor((t - comp) * 16)); c.globalAlpha = 1; c.fillStyle = "#FFC04A"; c.font = "700 122px 'IBM Plex Mono'"; c.fillText(s, 84, 330); if (Math.floor(t * 3) % 2) c.fillRect(92 + s.length * 73, 240, 60, 96); c.strokeStyle = "#FFB43C"; c.lineWidth = 9; c.beginPath(); for (let x = 0; x <= 850; x += 6) { const u = x / 850; if (u > (t - comp) * 0.8) break; c.lineTo(84 + x, 590 - 90 * Math.sin(u * 1.5) + 6 * Math.sin(u * 40 + t * 9) * u); } c.stroke(); }
     c.globalAlpha = 0.16; c.fillStyle = "#000"; for (let y = 0; y < 740; y += 6) c.fillRect(0, y, 1024, 3); c.globalAlpha = 1;
   };
 
+  const firstMood = mood({ yaw: -0.75, gx: -0.75, gy: 0.25, lid: 0.12, browTilt: 0.05 }); let flash = 1;
+  const second = buildSecond({ T, scene, camera, room, out, con, echo, bar, barM, SPOT, DESK, ship, rocket, flame, smoke, trail, earth, sky, venus, fire, key, rim, crt, dome, flood, gantry, board, link, mug, PAD, HIGH, firstMood, showR, first: () => scenes[0].cam(0), flash: (k) => { flash = k; }, stage: (c, r, d) => { stage = { c, r, dome: d }; },
+    crew: (t) => { tape.spin(t); tape2.spin(t + 3); }, lit: (t, k) => { con.lit(t, k); drawerLights.forEach((q, i) => q.color.set(AMBER).multiplyScalar(k * (rnd(Math.floor(t * 2.6 + i * 0.43) * 11 + i * 5) > 0.62 ? 1.1 : 0.05))); } });
   const scenes: Scene[] = [
     // 1. the bar over the letter drops; we pull back to who saw it, and what it will cost
     { from: 0, inside: true, cam: (t) => { const p = ramp(t, pull - 0.25, pull + 1.5, inOut), q = ramp(t, 0, pull, smooth), f = ramp(t, drop + 0.2, drop + 0.75);
@@ -102,12 +111,15 @@ export const buildFilm = (gl: THREE.WebGLRenderer, T: Timing): Rig => {
     { from: hush, inside: true, cam: (t) => { const p = ramp(t, hush, hush + 0.9, outE); return { at: V(mix(0.32, 0.42, p), 0.82, mix(2.75, 2.35, p)), to: V(mix(0.36, 0.44, p), 0.56, 0.1), fov: 35, focus: mix(2.45, 2.0, p), aperture: 0.02, roll: 0.04 * p }; } },
     // 4. "that's okay"
     { from: l3, inside: true, cam: (t) => { const p = ramp(t, comp - 0.35, comp + 0.6, inOut), u = t - l3; return { at: V(mix(0.95, 0.12, p) - u * 0.02, mix(0.7, 0.75, p), mix(3.1, 5.0, p) - u * 0.06), to: V(mix(0.5, -0.03, p), mix(0.42, 0.38, p), 0), fov: 36, focus: mix(3.0, 4.85, p) - u * 0.05, aperture: 0.02 }; } },
+    ...second.scenes,
   ];
   const dim = V(0, 0, 0);
   const pose = (t: number): Shot => {
     let i = 0; while (i + 1 < scenes.length && t >= scenes[i + 1].from) i++; const S = scenes[i], c = S.cam(t);
-    const s = c.shake ?? 0; camera.position.copy(c.at).add(dim.set(drift(t * 13, 1) * s + drift(t * 0.7, 4) * 0.012, drift(t * 14, 2) * s + drift(t * 0.6, 5) * 0.012, 0));
+    const wander = i >= 7 ? (t - second.end) * ramp(second.end - t, 0, 1) : t;     // the last frame stands exactly where the first one does
+    const s = c.shake ?? 0; camera.position.copy(c.at).add(dim.set(drift(t * 13, 1) * s + drift(wander * 0.7, 4) * 0.012, drift(t * 14, 2) * s + drift(wander * 0.6, 5) * 0.012, 0));
     camera.up.set(Math.sin(c.roll ?? 0), Math.cos(c.roll ?? 0), 0); camera.lookAt(c.to); camera.fov = c.fov; camera.near = S.inside ? 0.05 : 0.3; camera.far = 2000; camera.updateMatrixWorld(true);
+    flash = 1; second.reset(); if (S.name) { second.play(S.name, t); return { focus: c.focus ?? 5, aperture: c.aperture ?? 0 }; }
     /* rocket, fire and smoke */
     const y = rise(t) + (i === 3 ? SKIP : 0), on = ramp(t, burn, burn + 0.18) * (0.75 + 0.25 * ramp(t, go - 0.1, go + 0.3)), high = i === 4;
     ship.visible = i < 5; ship.position.copy(high ? V(-0.4 + (t - l2) * 0.5, -5.6 + (t - l2) * 1.1, 0).add(HIGH) : V(drift(t * 9, 8) * 0.012 * on, 0.42 + y, 0).add(PAD)); ship.rotation.set(0, high ? 0.5 : 0, high ? -0.62 + ramp(t, lose, hush + 0.6) * drift(t * 3, 3) * 0.05 : 0);
@@ -126,12 +138,12 @@ export const buildFilm = (gl: THREE.WebGLRenderer, T: Timing): Rig => {
     /* radio link */
     link.visible = high; earth.visible = high; if (high) { link.position.copy(rocket.g.localToWorld(V(0, 8.75, 0.43))); link.rotation.set(0, 0.1, -1.4 - 0.75); waves.forEach((q, k) => { const u = ((t * 0.75 + k / 7) % 1), r = 1.2 + u * 13; q.m.scale.setScalar(r); q.m.rotation.z = 0; q.mat.uniforms.gap.value = dead * (0.45 + 0.75 * ramp(t, lose, hush)); q.mat.uniforms.k.value = 2.6 * (1 - u) ** 1.2 * Math.min(1, u * 8) * (1 - 0.6 * dead) * (dead > 0 && rnd(Math.floor(t * 28) + k) > 0.5 ? 0.25 : 1); }); }
     /* the bar */
-    { const u = t - drop; bar.visible = i === 0; const tremble = ramp(t, w(0, "missing"), drop, (p) => p) * 0.006; if (u < 0) { bar.position.copy(SPOT).add(V(drift(t * 40, 1) * tremble, drift(t * 37, 2) * tremble, 0)); bar.rotation.set(0, 0.2, drift(t * 30, 3) * tremble * 9 - 0.24 * ramp(u, -0.16, 0, inE)); }
+    { const u = t - drop; bar.visible = i === 0 || i >= 5; const tremble = ramp(t, w(0, "missing"), drop, (p) => p) * 0.006; if (u < 0) { bar.position.copy(SPOT).add(V(drift(t * 40, 1) * tremble, drift(t * 37, 2) * tremble, 0)); bar.rotation.set(0, 0.2, drift(t * 30, 3) * tremble * 9 - 0.24 * ramp(u, -0.16, 0, inE)); }
       else { const fall = 0.4, H0 = SPOT.y - DESK.y, b1 = 0.24, b2 = 0.13; const h = u < fall ? H0 * (1 - (u / fall) ** 2) : u < fall + b1 ? 0.62 * (1 - (((u - fall) / b1) * 2 - 1) ** 2) * 0.16 : u < fall + b1 + b2 ? 0.035 * (1 - (((u - fall - b1) / b2) * 2 - 1) ** 2) : 0; const p = clamp(u / 0.95), s = outE(p); bar.position.set(mix(SPOT.x, DESK.x, s), DESK.y + h, mix(SPOT.z, DESK.z, s)); const spin = 1 - ramp(u, 0, fall + b1 + b2, (x) => 1 - (1 - x) ** 2); bar.rotation.set(spin * 5.2, 0.2 + 0.55 * s, -0.24 * Math.min(1, spin * 1.6) + spin * (1 - spin) * 2.4); }
       barM.emissiveIntensity = u < 0 ? 2.3 - 1.4 * (rnd(Math.floor(t * 26)) > 0.6 ? ramp(t, w(0, "missing"), drop) : 0) : mix(3, 1.0, ramp(u, 0, 1.6)); }
     /* Echo */
     const m = poses<Mood>(t, [
-      [0, mood({ yaw: -0.75, gx: -0.75, gy: 0.25, lid: 0.12, browTilt: 0.05 })],
+      [0, firstMood],
       [w(0, "missing"), mood({ yaw: -0.8, gx: -0.8, gy: 0.2, lid: 0.02, brow: 0.7, pupil: 0.85, hop: 0.01 }), 0.2],
       [drop + 0.15, mood({ yaw: -0.55, pitch: 0.25, gx: -0.7, gy: -0.85, lid: 0.0, brow: 1.1, pupil: 0.6, mouth: 0.5, smile: -0.4, lx: -0.36, ly: 0.36, lz: 0.2 }), 0.25],
       [w(0, "destroy") - 0.15, mood({ yaw: -0.2, pitch: 0.12, gx: -0.4, gy: -0.6, lid: 0.0, brow: 1.2, browTilt: -0.12, pupil: 0.55, mouth: 0.7, smile: -0.8, lx: -0.38, ly: 0.5, lz: 0.24, rx: 0.38, ry: 0.5, rz: 0.24, squash: 0.03 }), 0.3],
@@ -160,11 +172,18 @@ export const buildFilm = (gl: THREE.WebGLRenderer, T: Timing): Rig => {
     const a = u * 6.283, r = Math.sqrt(v) * 0.42; key.position.copy(KEY).add(V(Math.cos(a) * r, Math.sin(a) * r * 0.7, Math.sin(a) * r * 0.7)); key.target.position.set(0, 0.25, 0);
     const z = Math.sqrt(1 - (n + 0.5) / of) * 0.92 + 0.08, q = Math.sqrt(1 - z * z), b = n * 2.399963; dome.position.copy(stage.c).add(V(Math.cos(b) * q, z, Math.sin(b) * q).multiplyScalar(stage.r * 3)); dome.target.position.copy(stage.c); dome.intensity = stage.dome * 2;
     const cam = dome.shadow.camera; if (cam.right !== stage.r) { cam.left = cam.bottom = -stage.r; cam.right = cam.top = stage.r; cam.near = 0.1; cam.far = stage.r * 6; cam.updateProjectionMatrix(); }
-    flood.forEach((f, k) => f.l.position.copy(f.at).add(V(Math.cos(a + k) * r, 0, Math.sin(a + k) * r)));
+    second.jitter(a, Math.sqrt(v)); flood.forEach((f, k) => f.l.position.copy(f.at).add(V(Math.cos(a + k) * r, 0, Math.sin(a + k) * r)));
   };
   let drawn = -1, limit = Infinity; const cc = (f: (c: CanvasRenderingContext2D) => void) => f;
   const paintAll = (t: number) => { if (t === drawn) return; drawn = t; con.screen.redraw(cc((c) => draw(c, t)));
     if (t >= l1 - 0.1 && t < sun) face.redraw((c) => { c.fillStyle = "#07090f"; c.fillRect(0, 0, 1024, 640); c.fillStyle = "#F2E8D5"; c.textAlign = "center"; c.font = "800 176px Archivo"; c.fillText("JULY 1962", 512, 236); c.fillStyle = "#FFB43C"; c.font = "700 250px 'IBM Plex Mono'"; const left = Math.max(0, Math.ceil(((go - t) / Math.max(0.1, go - l1)) * 5)); c.fillText(`T-0:0${left}`, 512, 530); }); };
-  const look = (): Look => ({ bloom: 0.26, exposure: 1.0, grain: 0.022, vignette: 0.42 });
-  return { scene, camera, begin: (t) => { paintAll(t); limit = scenes.find((s) => s.from > t)?.from ?? Infinity; }, pose: (t) => pose(Math.min(t, limit - 1e-4)), lamps, look, end: l4 } as Rig & { end: number };
+  const look = (): Look => ({ bloom: 0.26, exposure: flash, grain: 0.022, vignette: 0.42 });
+  return { scene, camera, begin: (t) => { paintAll(t); limit = scenes.find((s) => s.from > t)?.from ?? Infinity; }, pose: (t) => pose(Math.min(t, limit - 1e-4)), lamps, look, end: second.end } as Rig & { end: number };
+};
+/** Everything on the set, handed to the second half of the story. */
+export type World = {
+  T: Timing; scene: THREE.Scene; camera: THREE.PerspectiveCamera; room: THREE.Group; out: THREE.Group; con: ReturnType<typeof buildConsole>; echo: ReturnType<typeof buildEcho>; bar: THREE.Mesh; barM: THREE.MeshStandardMaterial; SPOT: THREE.Vector3; DESK: THREE.Vector3; PAD: THREE.Vector3; HIGH: THREE.Vector3;
+  ship: THREE.Group; rocket: ReturnType<typeof buildRocket>; flame: ReturnType<typeof buildFlame>; smoke: ReturnType<typeof buildSmoke>; trail: ReturnType<typeof buildSmoke>; earth: THREE.Mesh; sky: ReturnType<typeof buildSky>; venus: ReturnType<typeof buildVenus>; gantry: ReturnType<typeof buildGantry>; board: THREE.Group; mug: THREE.Group; link: THREE.Group;
+  fire: THREE.PointLight; key: THREE.SpotLight; rim: THREE.SpotLight; crt: THREE.PointLight; dome: THREE.DirectionalLight; flood: { l: THREE.SpotLight; b: ReturnType<typeof buildBeam> }[]; firstMood: Mood; first: () => Cam;
+  showR: (c: CanvasRenderingContext2D, t: number, open: boolean, k?: number) => void; flash: (k: number) => void; stage: (c: THREE.Vector3, r: number, dome: number) => void; crew: (t: number) => void; lit: (t: number, k: number) => void;
 };

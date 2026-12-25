@@ -43,16 +43,18 @@ Typeface: Anybody (SIL Open Font License, `public/Anybody-OFL.txt`).
 - Greenhouse, Public domain: https://commons.wikimedia.org/wiki/File:1937_(Apr_1)_Const_of_Greenhouse_on_wing_No_3_of_south_bldg,_inside_glass_work_USDA_Construction_Photo_Collection_(1)_(50834363733).jpg
 - Box, Public domain: https://commons.wikimedia.org/wiki/File:Open_cardboard_box_husky.png
 
-### 3D rocket reel (in progress)
-Samples: `out/rocket/`. World, character and camera: `src/rocket3d/`. Everything on screen is timed from the spoken words in `src/rocket3d/timing.json`.
-1. Act the lines: `tools/act.py` (direction for each line is in the file). Choose takes in `tools/casts.json`, join with `tools/join_takes.py`.
-2. Word times: `tools/align.py`. Music and effects: `tools/score.py`.
-3. Render: `bash tools/rocket.sh OUT.mp4 rocket/clip.wav 40`. Check stills with `tools/look.sh`.
+### 3D rocket reel
+Finished: `out/rocket/mariner-1.mp4` (voice A, music 1). The other files in `out/rocket/` are the samples it was chosen from.
+Everything on screen is timed from the spoken words in `src/rocket3d/timing.json`. Set, character and shots of the opening: `film.ts`, `props.ts`. Shots from "But in the code" to the end: `second.ts`, `extras.ts`. Camera lens and film look: `lens.ts`.
+1. Act the lines: `tools/act.py` (direction for each line is in the file). Choose takes in `tools/casts.json`, join with `tools/join_takes.py join A 0-12 1.07`.
+2. Word times: `tools/align.py A_0-12`, then copy `tools/models/acting/joined/A_0-12.json` to `src/rocket3d/timing.json`.
+3. Music, effects and final loudness: `tools/score.py A_0-12 uprising public/rocket/full.wav`.
+4. Render: `bash tools/rocket.sh OUT.mp4 rocket/full.wav 40`. Check stills with `tools/look.sh`.
 
 - Voice: Qwen3-TTS (Apache 2.0), matched to one narrator with Chatterbox (MIT, `tools/models/venv-chatter`). Word times: wav2vec2 (Apache 2.0).
 - Music: 'Uprising', 'Juggernaut' and 'Wildflowers' by Scott Buckley, released under CC-BY 4.0, cut and re-levelled here. https://www.scottbuckley.com.au/library/uprising, /juggernaut, /wildflowers
 - **Every post using this music must credit it in the caption**, for example: 'Uprising' by Scott Buckley, released under CC-BY 4.0. www.scottbuckley.com.au
-- Sound effects: original, made in `tools/score.py`. Fonts: Archivo and IBM Plex Mono (SIL Open Font License).
+- Sound effects: `public/sfx/` from sfx-kit (CC0, https://github.com/wyzowl/sfx-kit), and original ones made in `tools/score.py`. Fonts: Archivo and IBM Plex Mono (SIL Open Font License).
 
 ## Set up on a new computer
 Needs Node.js and Python 3.13. Run from this folder, in Git Bash:

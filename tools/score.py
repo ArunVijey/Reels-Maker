@@ -12,6 +12,9 @@ SCORES = {
     "uprising": dict(title="Uprising", cuts=[(0, .2, "uprising", 6.0, -3), (1, .1, "uprising", 74.0, 0), (2, .1, "uprising", 36.0, -3), (4, .3, "uprising", 44.0, -5), (5, .1, "uprising", 84.0, -1), (6, .1, "uprising", 112.0, 4), ("blow", 0, None, 0, 0), (10, .5, "uprising", 24.0, -3), (11, .35, "uprising", 125.9, 3)]),
     "none": dict(title="no music, like the target", cuts=[]),
 }
+# sfx-kit sounds (CC0) in public/sfx
+KIT = {"digital-breach": 0, "digital-glitch-clear": 0.018, "digital-glitch-subtle": 0.02, "bass-sub-drop-short": 0.021, "whoosh-slow-hard": 0.403, "whoosh-slow-soft": 0.452, "time-clock-fast": 0, "riser-2s-strong": 1.978, "mechanical-switch-heavy": 0.021, "impact-heavy-hard": 0.01, "cinematic-thunder-massive": 0.012, "boom-drop-strong": 0.095, "digital-power-down": 0, "impact-light-firm": 0.011, "mechanical-latch-light": 0.052, "shimmer-medium-soft": 0.011, "shimmer-long-soft": 0.01, "boom-hit-medium": 0.038}      # each sound's own moment, in seconds from its start
+LIFT = [(7, 2, 4.5)]      # line, how many of its first words, dB
 def band(x, lo, hi):
     f = np.fft.rfft(x); q = np.maximum(np.fft.rfftfreq(len(x), 1 / SR), 1); return np.fft.irfft(f / np.sqrt(1 + (lo / q) ** 6) / np.sqrt(1 + (q / hi) ** 6), len(x))
 S = lambda s: np.arange(int(s * SR)) / SR
@@ -35,6 +38,10 @@ def effects(T, music):
     def hum(a, b, db): t = S(b - a); put(fade(unit(np.sin(2 * np.pi * 60 * t) + .5 * np.sin(2 * np.pi * 120.3 * t) + .5 * band(noise(t), 90, 500)), .15, .25), a, db)
     def whoosh(at, s, db): t = S(s); m = t / t[-1]; put(room(unit((band(noise(t), 150, 900) * (1 - m) + band(noise(t), 600, 4000) * m * .7) * np.sin(np.pi * m ** 1.3) ** 2), .8, .2), at, db)
     def rumble(a, b, db, rise=.8): t = S(b - a); m = np.minimum(1, t / rise) ** 1.6; x = band(noise(t), 28, 170) * 2.2 + band(noise(t), 200, 1600) * .35 * (1 + .5 * band(noise(t), 6, 22) * 20); put(fade(unit(np.tanh(unit(x) * 2.4)) * m, .05, .3), a, db)
+    def kit(name, at, db, pan=0.0, stop=None):     # its key moment lands on `at`
+        a, _ = sf.read(here.parent / f"public/sfx/{name}.wav"); a = a if a.ndim == 2 else np.stack([a, a], 1); at -= KIT[name]
+        if stop and stop > at: a = a[: int((stop - at) * SR)]; k = min(len(a), int(.05 * SR)); a = a.copy(); a[-k:] *= np.linspace(1, 0, k)[:, None]
+        put(a, at, db, pan)
     # 1. the bar flickers, falls, lands; the pull back
     symbol = w(0, "symbol") + .12; l1 = L[1]["start"] - .1; hum(0, l1, -39)
     for i in range(5): t = S(.03); put(band(noise(t), 1500, 7000) * np.exp(-t * 90), w(0, "missing") + .02 + i * .11 + rng.random() * .04, -44)
@@ -59,12 +66,17 @@ def effects(T, music):
         put(room(ring(620, 1.4, 4) * .8, 1.8, .5), w(4, "missing") + .1, -31); at = l4 + .2
         while at < blow - .25: p = (at - l4) / (blow - l4); gap = 1.12 - .68 * p ** 1.2; b = lambda a: drop(.22, 88, 42, 22) * np.exp(-S(.22) * 15); put(b(0), at, -25 + 7 * p); put(b(0), at + gap * .3, -29 + 7 * p); at += gap
         for i in range(22): t = S(.05); a = L[5]["start"] + (l6 - L[5]["start"]) * (i / 22) ** .7; put(np.sin(2 * np.pi * (1300 + 500 * rng.random()) * t) * np.exp(-t * 60), a, -37 + i * .25, rng.random() - .5)
-        for k in (0, 1): whoosh(w(6, "steers", k) - .15, .9, -27 + 3 * k)
-        whoosh(w(6, "swerves") - .2, 1.3, -20); rumble(l6, blow, -29, 3)
+        kit("bass-sub-drop-short", w(4, "missing") + .05, -8); kit("digital-breach", L[5]["start"] + .02, -13)
+        ghost, gone1 = w(5, "problems") - .1, w(5, "aren't")
+        for i, late in enumerate((0, .15, .32, .47)): kit("digital-glitch-clear", ghost + .06 + late, -9, (-.4, .4, -.5, .4)[i])
+        for i in range(3): kit("digital-glitch-subtle", gone1 + .1 + i * .09, -8, (-.4, .4, 0)[i])
+        kit("whoosh-slow-hard", w(6, "steers") + .1, -4, -.2); kit("whoosh-slow-hard", w(6, "steers", 1) + .08, -2, .2); kit("whoosh-slow-hard", w(6, "swerves") + .02, 1, stop=L[7]["start"] - .06); whoosh(w(6, "swerves") - .25, .95, -24); rumble(l6, L[7]["start"] - .12, -25, 1.5)
+        press = w(7, "launch") + .42; kit("time-clock-fast", w(7, "five"), -5, stop=press); kit("riser-2s-strong", blow - .1, -7, stop=blow - .06); kit("mechanical-switch-heavy", blow - .09, 0); kit("impact-heavy-hard", blow - .09, -3)
         # 5. the blast, a ringing ear, then nothing
         t = S(3.2); x = np.tanh((unit(band(noise(t), 30, 420)) * 3 * np.exp(-t * 2.3) + unit(band(noise(t), 500, 5000)) * np.exp(-t * 8) + 1.3 * drop(3.2, 125, 27, 6) * np.exp(-t * 1.7)) * 1.7); gone = w(9, "Gone")
-        put(room(unit(x), 2.4, .3), blow + .02, -9); q = int((gone - .7) * SR); f = int(.6 * SR); out[q:q + f] *= np.linspace(1, 0, f)[:, None]; out[q + f:] = 0
-        # 6. hope
+        put(room(unit(x), 2.4, .3), blow + .02, -10); kit("cinematic-thunder-massive", blow + .01, -1); kit("boom-drop-strong", blow + .02, -2); kit("digital-power-down", L[8]["end"] + .2, -7); q = int((gone - .7) * SR); f = int(.6 * SR); out[q:q + f] *= np.linspace(1, 0, f)[:, None]; out[q + f:] = 0
+        # 6. hope: the bar is picked up and put back, and the screen comes on
+        kit("impact-light-firm", L[10]["start"] + .14, -9, -.1); put_back = w(10, "they") - .12; kit("mechanical-latch-light", put_back, -5); kit("shimmer-medium-soft", put_back + .02, -8); kit("boom-hit-medium", w(10, "try") + .02, -9); kit("shimmer-long-soft", L[11]["start"] - .1, -12); kit("whoosh-slow-soft", w(11, "fly") + .35, -7)
         go2 = w(10, "try") - .1; t = S(L[11]["start"] - go2 + .8); put(fade(unit(band(noise(t), 30, 200) + .25 * band(noise(t), 200, 1200)) * np.minimum(1, t / 1.2), .1, .8), go2, -29)
         if music == "none":
             for i, f0 in enumerate((146.8, 220, 293.7, 370, 440)): t = S(6.5); put(room(unit(sum(np.sin(2 * np.pi * f0 * h * t * (1 + .0007 * (i % 3 - 1))) / h ** 2 for h in (1, 2, 3))) * np.minimum(1, t / 1.8) * np.exp(-np.maximum(0, t - 3) * .7), 2.4, .5), L[11]["start"] - .2, -36, (i - 2) * .2)
@@ -87,10 +99,22 @@ def music(T, name):
         f, g = int((.14 if i else .02) * SR), int((x if i + 1 < len(cuts) else 1.4) * SR); a[:f] *= np.sin(np.linspace(0, np.pi / 2, f))[:, None]; a[-g:] *= np.cos(np.linspace(0, np.pi / 2, g))[:, None]; j = int((t - .07) * SR); a = a[max(0, -j):]; j = max(0, j); a = a[: n - j]; out[j:j + len(a)] += a
     return out
 
+def loudness(x):      # LUFS, the way phones and Instagram measure it (ITU-R BS.1770)
+    f = np.exp(-2j * np.pi * np.fft.rfftfreq(len(x), 1 / SR) / SR); H = (1.53512485958697 - 2.69169618940638 * f + 1.19839281085285 * f ** 2) / (1 - 1.69065929318241 * f + .73248077421585 * f ** 2) * (1 - 2 * f + f ** 2) / (1 - 1.99004745483398 * f + .99007225036621 * f ** 2)
+    y = np.fft.irfft(np.fft.rfft(x, axis=0) * H[:, None], len(x), axis=0); n, h = int(.4 * SR), int(.1 * SR); c = np.vstack([np.zeros((1, 2)), np.cumsum(y ** 2, 0)]); p = ((c[n::h] - c[:-n:h][: len(c[n::h])]) / n).sum(1) + 1e-12; L = lambda q: -.691 + 10 * np.log10(q)
+    p = p[L(p) > -70]; p = p[L(p) > L(p.mean()) - 10]; return L(p.mean())
+def master(x, want=-14, top=.82):      # one volume for the whole reel, so quiet stays quiet; only the highest peaks are held down
+    for _ in range(3):
+        x = x * 10 ** ((want - loudness(x)) / 20); k = 240; peak = np.abs(x).max(1); peak = np.pad(peak, (0, -len(peak) % k)).reshape(-1, k).max(1); g = np.minimum(1, top / np.maximum(peak, 1e-6)); g = np.lib.stride_tricks.sliding_window_view(np.pad(g, 6, mode="edge"), 13).min(1); w = np.hanning(9); g = np.minimum(g, np.convolve(np.pad(g, 4, mode="edge"), w / w.sum(), "valid"))
+        x = x * np.interp(np.arange(len(x)) / k, np.arange(len(g)) + .5, g)[:, None]
+    return np.clip(x, -.89, .89)
+
 if __name__ == "__main__":
     voice, name, dest = sys.argv[1:4]; T = json.loads((here / f"models/acting/joined/{voice}.json").read_text()); v, r = sf.read(here / f"models/acting/joined/{voice}.wav"); n = int((T["dur"] + .8) * SR)
     v = np.interp(np.arange(n) / SR, np.arange(len(v)) / r, v, right=0); spoken = np.sqrt((v[np.abs(v) > .02] ** 2).mean()); v = v * 10 ** (-17 / 20) / spoken * 1.0
+    for at, words, lift in LIFT:      # soft words that must be understood
+        if at < len(T["lines"]): q = T["lines"][at]["words"][:words]; k = np.zeros(len(v)); k[int((q[0]["t"] - .05) * SR):int(q[-1]["e"] * SR)] = 1; k = np.convolve(k, np.ones(1920) / 1920, "same"); v = v * 10 ** (lift * k / 20)
     env = np.sqrt(np.convolve(v ** 2, np.ones(4800) / 4800, "same")); k = int(.18 * SR); env = np.convolve(env, np.ones(k) / k, "same"); duck = 1 - .52 * np.clip(env / .07, 0, 1)
     M = music(T, name) * duck[:, None]; E = effects(T, name)[:n] * (1 - .25 * np.clip(env / .07, 0, 1))[:, None]; mix = v[:, None] + M + E
-    db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); peak = np.abs(mix).max(); mix = np.tanh(mix * 1.15) / np.tanh(1.15) if peak > .9 else mix; mix = mix / max(1, np.abs(mix).max() / .93)
-    sf.write(dest, mix.astype(np.float32), SR); print(voice, name, f"{n/SR:.1f}s  voice {db(v):.1f}  music {db(M):.1f}  effects {db(E):.1f} dB, peak before limiting {peak:.2f}")
+    db = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); peak = np.abs(mix).max(); mix = master(mix)
+    sf.write(dest, mix.astype(np.float32), SR); print(voice, name, f"{n/SR:.1f}s  voice {db(v):.1f}  music {db(M):.1f}  effects {db(E):.1f} dB, peak before mastering {peak:.2f}, now {np.abs(mix).max():.2f} at {loudness(mix):.1f} LUFS")

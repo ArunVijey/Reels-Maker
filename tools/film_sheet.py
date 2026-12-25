@@ -2,7 +2,7 @@
 import glob, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
-v, o, *r = sys.argv[1:]; fps, a, b = [float(x) for x in (r + ["3", "0", "999"][len(r):])]
+v, o, *r = sys.argv[1:]; v = str(Path(v).resolve()); fps, a, b = [float(x) for x in (r + ["3", "0", "999"][len(r):])]
 exe = glob.glob(str(Path(__file__).parent.parent / "node_modules/@remotion/compositor-*/ffmpeg*"))[0]; W = 11
 with tempfile.TemporaryDirectory() as d:
     subprocess.run([exe, "-y", "-v", "error", "-ss", str(a), "-t", str(b - a), "-i", v, "-r", str(fps), d + "/%04d.png"], check=True, cwd=Path(exe).parent)

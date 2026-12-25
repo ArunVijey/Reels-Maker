@@ -11,7 +11,7 @@ export const glow = (color: string, k = 1) => new THREE.MeshBasicMaterial({ colo
 const M = {
   desk: mat("#151d2e", { roughness: 0.42 }), steel: mat("#232d42", { roughness: 0.4, metalness: 0.25 }), dark: mat("#0c121e", { roughness: 0.5 }), wall: mat("#1a2336", { roughness: 0.9 }),
   cream: mat(CREAM, { roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.4 }), creamDim: mat("#cfc4ae", { roughness: 0.55 }), ink: mat("#0a0e18", { roughness: 0.32, clearcoat: 0.4 }), amber: mat(AMBER, { roughness: 0.4, clearcoat: 0.3 }),
-  skin: mat("#d9ccb4", { roughness: 0.5, clearcoat: 0.25 }), rim: mat("#fff6e4", { roughness: 0.3, clearcoat: 0.6 }),
+  skin: mat("#d9ccb4", { roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5 }), rim: mat("#fff6e4", { roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.35 }),
 };
 export { M as mats };
 export const mesh = (g: THREE.BufferGeometry, m: THREE.Material, at: V3 = [0, 0, 0], rot: V3 = [0, 0, 0], shade = true) => { const o = new THREE.Mesh(g, m); o.position.set(...at); o.rotation.set(...rot); o.castShadow = shade; o.receiveShadow = shade; return o; };
@@ -83,7 +83,7 @@ export const buildEcho = () => {
     L.position.set(m.lx, m.ly, m.lz); Rh.position.set(m.rx, m.ry, m.rz); L.rotation.set(-0.2, 0.25, 0.22 + clamp(m.ly - 0.3, 0, 0.5) * -0.6); Rh.rotation.set(-0.2, -0.25, -0.22 + clamp(m.ry - 0.3, 0, 0.5) * 0.6);
     lampM.color.set(AMBER).multiplyScalar(0.05 + 2.6 * power);
   };
-  return { root, set, face };
+  return { root, set, face, hands: [L, Rh] };
 };
 
 /* ---------- the machine on the desk ---------- */
