@@ -18,6 +18,7 @@ SPEC = {
     "venus": (GREEN, "disc", None, 1100),
     "bubbles": (MAROON, "scene", (0, .15, 1, 1), 1300),
     "curtain": (MAROON, "scene", (0, 0, .92, .92), 1300),
+    "computer_green": (GREEN, "scene", (.12, .1, 1, 1), 1300),
     "greenhouse": (MAROON, "scene", (0, 0, 1, 1), 1300),
     "computer": (MAROON, "scene", (.12, .1, 1, 1), 1300),
     "box": (MAROON, "ai", (.05, .15, .95, .92), 1000),
@@ -35,7 +36,7 @@ def dots(g):
 
 for name in sys.argv[1:] or SPEC:
     ink, how, crop, height = SPEC[name]
-    im = Image.open(here / f"photos/{name}.jpg").convert("RGB")
+    im = Image.open(here / f"photos/{name.split("_")[0]}.jpg").convert("RGB")
     if crop:
         W, H = im.size; im = im.crop((int(crop[0]*W), int(crop[1]*H), int(crop[2]*W), int(crop[3]*H)))
     if how == "disc":   # one planet on black
