@@ -57,10 +57,11 @@ Everything on screen is timed from the spoken words in `src/rocket3d/timing.json
 - Sound effects: `public/sfx/` from sfx-kit (CC0, https://github.com/wyzowl/sfx-kit), and original ones made in `tools/score.py`. Fonts: Archivo and IBM Plex Mono (SIL Open Font License).
 
 ### 2D rocket reel
-Finished: `out/rocket/mariner-1-2d.mp4`. The same reel as the 3D one (same words, cuts and sound), drawn as a 1962 space print.
-- Shots and transitions: `src/rocket2d/film.ts`. Objects: `props.ts`. Echo: `echo.ts`, with every pose in `acts.ts`. Moving camera: `stage.ts`. Captions: `Rocket2D.tsx`. Timing comes from `src/rocket3d/timing.json`, so both versions stay in step.
+Finished: `out/rocket/mariner-1-2d-voxcpm.mp4`, drawn as a 1962 space print and narrated with VoxCPM2. Same words and shot order as the 3D one. `out/rocket/mariner-1-2d.mp4` is the earlier version with voice A.
+- Voice: `tools/voxcpm_act.py 0 1 2 3 4 5 6 7 8 9 10 11 12` (in `venv-voxcpm`, Python 3.12), `tools/join_takes.py listen voxcpm`, `join_takes.py join V 0-12 1.07`, `align.py V_0-12`, then copy `V_0-12.json` to `src/rocket2d/timing.json`. Sound: `tools/score.py V_0-12 uprising public/rocket/voxcpm.wav`. VoxCPM2 is Apache 2.0.
+- Shots and transitions: `src/rocket2d/film.ts`. Objects: `props.ts`. Echo: `echo.ts`, with every pose in `acts.ts`. Moving camera: `stage.ts`. Captions: `Rocket2D.tsx`. Timing comes from `src/rocket2d/timing.json`, so everything follows this version's voice.
 - Ink and paper: `src/rocket2d/press.ts`. The shots are drawn as separate ink plates (navy, amber, turquoise), then printed on cream paper by a shader. The plates slip out of line as things go wrong. Red is used only for the button.
-- Render: `bash tools/rocket2d.sh OUT.mp4`. Part of it: `bash tools/rocket2d.sh OUT.mp4 rocket/full.wav 1440-1740`. Stills: `tools/frames2d.mjs`.
+- Render: `bash tools/rocket2d.sh OUT.mp4`. Part of it: `bash tools/rocket2d.sh OUT.mp4 rocket/voxcpm.wav 1440-1740`. Stills: `tools/frames2d.mjs`.
 - Fonts: Besley, Jost and IBM Plex Mono (SIL Open Font License).
 - Credit for every post: Music: 'Uprising' by Scott Buckley, released under CC-BY 4.0. www.scottbuckley.com.au
 

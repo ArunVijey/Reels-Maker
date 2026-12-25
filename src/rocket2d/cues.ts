@@ -1,6 +1,6 @@
 import { line, word, type Timing } from "../rocket3d/words";
-import json from "../rocket3d/timing.json";
-/** When everything happens: the same spoken words and the same cuts as the 3D film. */
+import json from "./timing.json";
+/** When everything happens: the same words and order as the 3D film, timed to the VoxCPM narrator. */
 export const T = json as Timing, TAIL = 0.45, END = T.dur + TAIL;
 const w = (n: number, s: string, k = 0) => word(T, n, s, k), L = (n: number) => line(T, n);
 export const at = {

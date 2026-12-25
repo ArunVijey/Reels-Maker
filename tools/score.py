@@ -14,7 +14,7 @@ SCORES = {
 }
 # sfx-kit sounds (CC0) in public/sfx
 KIT = {"digital-breach": 0, "digital-glitch-clear": 0.018, "digital-glitch-subtle": 0.02, "bass-sub-drop-short": 0.021, "whoosh-slow-hard": 0.403, "whoosh-slow-soft": 0.452, "time-clock-fast": 0, "riser-2s-strong": 1.978, "mechanical-switch-heavy": 0.021, "impact-heavy-hard": 0.01, "cinematic-thunder-massive": 0.012, "boom-drop-strong": 0.095, "digital-power-down": 0, "impact-light-firm": 0.011, "mechanical-latch-light": 0.052, "shimmer-medium-soft": 0.011, "shimmer-long-soft": 0.01, "boom-hit-medium": 0.038}      # each sound's own moment, in seconds from its start
-LIFT = [(7, 2, 4.5)]      # line, how many of its first words, dB
+LIFT = {"A": [(7, 2, 4.5)]}      # per voice: line, how many of its first words, dB
 def band(x, lo, hi):
     f = np.fft.rfft(x); q = np.maximum(np.fft.rfftfreq(len(x), 1 / SR), 1); return np.fft.irfft(f / np.sqrt(1 + (lo / q) ** 6) / np.sqrt(1 + (q / hi) ** 6), len(x))
 S = lambda s: np.arange(int(s * SR)) / SR
@@ -112,7 +112,7 @@ def master(x, want=-14, top=.82):      # one volume for the whole reel, so quiet
 if __name__ == "__main__":
     voice, name, dest = sys.argv[1:4]; T = json.loads((here / f"models/acting/joined/{voice}.json").read_text()); v, r = sf.read(here / f"models/acting/joined/{voice}.wav"); n = int((T["dur"] + .8) * SR)
     v = np.interp(np.arange(n) / SR, np.arange(len(v)) / r, v, right=0); spoken = np.sqrt((v[np.abs(v) > .02] ** 2).mean()); v = v * 10 ** (-17 / 20) / spoken * 1.0
-    for at, words, lift in LIFT:      # soft words that must be understood
+    for at, words, lift in LIFT.get(voice.split("_")[0], []):      # soft words that must be understood
         if at < len(T["lines"]): q = T["lines"][at]["words"][:words]; k = np.zeros(len(v)); k[int((q[0]["t"] - .05) * SR):int(q[-1]["e"] * SR)] = 1; k = np.convolve(k, np.ones(1920) / 1920, "same"); v = v * 10 ** (lift * k / 20)
     env = np.sqrt(np.convolve(v ** 2, np.ones(4800) / 4800, "same")); k = int(.18 * SR); env = np.convolve(env, np.ones(k) / k, "same"); duck = 1 - .52 * np.clip(env / .07, 0, 1)
     M = music(T, name) * duck[:, None]; E = effects(T, name)[:n] * (1 - .25 * np.clip(env / .07, 0, 1))[:, None]; mix = v[:, None] + M + E
