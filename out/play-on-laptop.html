@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Reel studio</title>
+<style>html,body{margin:0;height:100%;background:#14161B;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block;cursor:none}</style>
+<video src="editor.mp4" preload="auto" playsinline></video>
+<script>
+// F11 for full screen. Space: play. R: back to the empty stage.
+const v = document.querySelector("video");
+const reset = () => { v.pause(); v.currentTime = 0.2; };
+v.addEventListener("loadeddata", reset, { once: true });
+addEventListener("keydown", (e) => {
+  if (e.code === "Space") { e.preventDefault(); if (v.paused && !v.ended) { v.currentTime = 0.44; v.play(); } }
+  if (e.code === "KeyR") reset();
+});
+</script>

@@ -1,0 +1,19 @@
+{
+  "name": "reels",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Reel out/reel.mp4 --color-space=bt709 --pixel-format=yuv420p --concurrency=24 --log=error",
+    "editor": "remotion render src/index.ts Editor out/editor.mp4 --scale=1.5 --crf=14 --color-space=bt709 --pixel-format=yuv420p --concurrency=24 --log=error && node -e \"fs.copyFileSync('out/editor.mp4','public/editor.mp4')\"",
+    "laptop": "remotion render src/index.ts Laptop out/laptop-reel.mp4 --crf=17 --color-space=bt709 --pixel-format=yuv420p --concurrency=24 --log=error"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.551",
+    "@remotion/google-fonts": "^4.0.551",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551",
+    "typescript": "^5.9.3"
+  }
+}
