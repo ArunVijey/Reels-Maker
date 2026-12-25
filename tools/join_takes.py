@@ -18,9 +18,11 @@ if sys.argv[1] == "listen":
         a, sr = sf.read(f, dtype="float32"); a = np.interp(np.arange(int(len(a) * 16000 / sr)) * sr / 16000, np.arange(len(a)), a).astype(np.float32)
         s, _ = m.transcribe(a / (np.abs(a).max() + 1e-6), word_timestamps=True, condition_on_previous_text=False)
         return f.stem, [(w.word.strip(), round(float(w.start), 2), round(float(w.end), 2)) for q in s for w in q.words]
-    for name in sys.argv[2:]:
-        with ThreadPoolExecutor(4) as p: got = dict(p.map(hear, sorted((acting / name).glob("*.wav"))))
-        (acting / f"{name}.heard.json").write_text(json.dumps(got)); print("heard", name, len(got), flush=True)
+    for name in [x for x in sys.argv[2:] if x != "--new"]:
+        done = acting / f"{name}.heard.json"; old = json.loads(done.read_text()) if "--new" in sys.argv and done.exists() else {}     # --new: only takes made since last time
+        files = [f for f in sorted((acting / name).glob("*.wav")) if f.stem not in old or f.stat().st_mtime > done.stat().st_mtime]
+        with ThreadPoolExecutor(4) as p: got = {**old, **dict(p.map(hear, files))}
+        done.write_text(json.dumps(got)); print("heard", name, len(got), flush=True)
     sys.exit()
 
 def level(a, hop=240): return np.array([np.sqrt((a[i:i + hop] ** 2).mean()) for i in range(0, len(a) - hop + 1, hop)])

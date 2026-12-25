@@ -81,11 +81,12 @@ Finished: `out/story/parking-spot.mp4`, with the post caption and credits in `ou
 - **Every post must carry all three credits in `out/story/caption.txt`.**
 
 ### More story reels
-The same reel for any story: put `STORY=NAME` in front of the commands above, and nothing of the parking story is touched. First made this way: `lunch-thief`.
-1. `stories/NAME/story.json`: the card, the lines and how each is acted, which lines are acted in pairs, music file, `hush` (first and last line without music), `punch` (the line that zooms) and `art` (drawings from `src/story/Story.tsx`, each shown from a given word).
-2. Voice: `STORY=NAME .../python tools/story_act.py`, then `pairs`, `story_split.py`, `join_takes.py listen story-NAME`, `story_takes.py`. Chosen takes go in `stories/NAME/cast.json`. Then `story_join.py`, `align.py NAME`, `story_join.py copy`.
-3. Footage: `npx remotion ffmpeg -ss START -i tools/models/story-source/parkour.mp4 -t 47 -an -r 60 -c:v libx264 -preset medium -crf 23 -g 30 -pix_fmt yuv420p public/stories/NAME/clip.mp4`. Used so far: 282.5 to 325 (parking), 188 to 235 (lunch-thief).
-4. `STORY=NAME .../python tools/story_mix.py`, then `STORY=NAME bash tools/story.sh`, which writes `out/stories/NAME/NAME.mp4`. Captions break by themselves.
+**One command: `python tools/make.py NAME`** (or several, one after the other). It records the voice, picks the takes, cuts the gameplay, mixes, renders, writes the post caption with credits and checks the finished video. First made this way: `lunch-thief`.
+- What it needs is `stories/NAME/story.json`: the post card, each line and how it is acted, `pairs`, `music` (a file in `tools/story_music.json`), `hush` (first and last line without music), `punch` (the line that zooms), `start` (second of the gameplay video) and `art` (drawings in `src/story/Story.tsx`, each shown from a given word).
+- The post stays on screen and its text grows as it is spoken. `--look=captions` gives the large word-by-word captions instead, written to `NAME-captions.mp4`.
+- Four takes a line, and eight more only for lines scoring under 0.855 against the approved voice. To change a take, edit `stories/NAME/cast.json` and run `--from=cast`; `--from=voice` records again.
+- Every step can be run by itself: put `STORY=NAME` in front of the parking story commands above. The parking story stays the default and is not touched.
+- Needs the gameplay (step 4 above, first command) and the music in `tools/models/story-music/`: from `https://incompetech.com/music/royalty-free/mp3-royaltyfree/TITLE.mp3`, saved under the names in `tools/story_music.json`.
 
 ## Set up on a new computer
 Needs Node.js and Python 3.13. Run from this folder, in Git Bash:

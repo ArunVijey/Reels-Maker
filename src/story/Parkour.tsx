@@ -6,9 +6,9 @@ import { CARD_OUT, CHUNKS, FPS, TOW, type Chunk } from "./cues";
 import timing from "./timing.json";
 
 const heavy = montserrat("normal", { weights: ["900"], subsets: ["latin"] }).fontFamily;
-const plain = inter("normal", { weights: ["500", "700", "800"], subsets: ["latin"] }).fontFamily;
+export const plain = inter("normal", { weights: ["500", "700", "800"], subsets: ["latin"] }).fontFamily;
 const SECOND = timing.lines[1].start;
-const ACCENT = "#ffe135";
+export const ACCENT = "#ffe135";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export type Post = { letter: string; forum: string; user: string; title: string; second: string };

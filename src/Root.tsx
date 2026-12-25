@@ -24,6 +24,6 @@ export const Root = () => (
     <Composition id="rocket" component={Rocket3D} width={1080} height={1920} fps={60} durationInFrames={Math.ceil((rocketTime.dur + TAIL) * 60)} defaultProps={{ passes: 24, sound: null, words: true }} />
     <Composition id="rocket2d" component={Rocket2D} width={1080} height={1920} fps={60} durationInFrames={Math.ceil(rocket2dEnd * 60)} defaultProps={{ sound: null, words: true }} />
     <Composition id="parkour" component={Parkour} width={1080} height={1920} fps={60} durationInFrames={parkourFrames} defaultProps={{ sound: null }} />
-    <Composition id="story" component={Story} width={1080} height={1920} fps={60} durationInFrames={60} defaultProps={{ name: "lunch-thief", sound: false, data: null }} calculateMetadata={load} />
+    <Composition id="story" component={Story} width={1080} height={1920} fps={60} durationInFrames={60} defaultProps={{ name: "lunch-thief", sound: false, data: null, look: "captions" as const }} calculateMetadata={load} />
   </>
 );

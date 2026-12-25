@@ -1,0 +1,76 @@
+{
+ "number": 1,
+ "forum": "r/familystories",
+ "user": "u/the_ugly_armchair",
+ "letter": "T",
+ "title": "My siblings put stickers on everything they wanted in Dad's house.",
+ "second": "The problem is, Dad was still alive.",
+ "lines": [
+  [
+   "My siblings put stickers on everything they wanted in Dad's house.",
+   "disbelief, hooking you"
+  ],
+  [
+   "The problem is, Dad was still alive.",
+   "dry, deadpan, letting it land"
+  ],
+  [
+   "He was in the hospital with a bad hip, and they figured that was it.",
+   "slow and calm, taking his time, a bit bitter"
+  ],
+  [
+   "My brother stickered the piano, and my sister stickered the dining set and all of Mom's paintings.",
+   "listing it, building up, disgusted"
+  ],
+  [
+   "Then she handed me the roll and said, \"Better hurry, the good stuff's going fast.\"",
+   "fake cheerful, imitating a greedy sister for the quoted words"
+  ],
+  [
+   "I only used one sticker, and I put it on Dad's ugly old armchair.",
+   "quiet and simple, sincere"
+  ],
+  [
+   "Two weeks later, Dad walked back in on his own two feet and saw the whole house covered in names.",
+   "building, proud of him"
+  ],
+  [
+   "He didn't yell, he just asked me for everybody's address.",
+   "calm, ominous, a small smile"
+  ],
+  [
+   "The next morning, movers delivered every single thing they'd stickered, and handed them the bill.",
+   "gleeful, savouring every word"
+  ],
+  [
+   "Then he sold the empty house and bought a little place by the lake.",
+   "satisfied, warm"
+  ],
+  [
+   "He kept the armchair, though, and he asked me why I'd picked the worst thing in the house.",
+   "curious, softer"
+  ],
+  [
+   "I said, \"I didn't want the chair, Dad. I wanted the guy who sits in it.\"",
+   "tender, sincere, a little choked up"
+  ]
+ ],
+ "pairs": [
+  [
+   0,
+   1
+  ],
+  [
+   7,
+   8
+  ]
+ ],
+ "music": "almost-new.mp3",
+ "hush": [
+  8,
+  8
+ ],
+ "punch": 8,
+ "art": [],
+ "start": 2
+}

@@ -8,11 +8,11 @@ from scipy.signal import fftconvolve
 here = Path(__file__).parent; sys.path.insert(0, str(here))
 from score import SR, loudness, master
 from story_lines import HOME, STORY
-if STORY == "parking": TIMES, MUSIC, SKIP, HUSH, OUT = here.parent / "src/story/timing.json", "sneaky.mp3", 0, (12, 12), here.parent / "public/story/mix.wav"
+if STORY == "parking": TIMES, MUSIC, SKIP, HUSH, OUT, TAIL = here.parent / "src/story/timing.json", "sneaky.mp3", 0, (12, 12), here.parent / "public/story/mix.wav", 1
 else:       # HUSH: first and last line told without music
-    spec = json.loads((HOME / "story.json").read_text(encoding="utf8")); TIMES, MUSIC, SKIP, HUSH, OUT = HOME / "timing.json", spec["music"], spec.get("musicFrom", 0), spec["hush"], here.parent / "public/stories" / STORY / "mix.wav"
+    spec = json.loads((HOME / "story.json").read_text(encoding="utf8")); TIMES, MUSIC, SKIP, HUSH, OUT, TAIL = HOME / "timing.json", spec["music"], spec.get("musicFrom", 0), spec["hush"], here.parent / "public/stories" / STORY / "mix.wav", .4     # TAIL as in Story.tsx
 UNDER = 20      # music this many dB below the voice while it speaks
-T = json.loads(TIMES.read_text()); L = T["lines"]; N = int(np.ceil((T["dur"] + 1) * 60)) * SR // 60; t = np.arange(N) / SR
+T = json.loads(TIMES.read_text()); L = T["lines"]; N = int(np.ceil((T["dur"] + TAIL) * 60)) * SR // 60; t = np.arange(N) / SR
 rms = lambda x: np.sqrt((x ** 2).mean()) + 1e-12; db = lambda x: 20 * np.log10(rms(x))
 def at_sr(a, r): return np.stack([np.interp(np.arange(int(len(a) * SR / r)) / SR, np.arange(len(a)) / r, a[:, c]) for c in range(a.shape[1])], 1)
 

@@ -6,8 +6,12 @@ STORY = os.environ.get("STORY", "parking")
 ROOT = Path(__file__).parent.parent; HOME = ROOT / "stories" / STORY
 TAKES = "story" if STORY == "parking" else f"story-{STORY}"     # folder of takes in models/acting
 
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS = "- - twenty thirty forty fifty sixty seventy eighty ninety".split()
+def spell(n): return ONES[n] if n < 20 else TENS[n // 10] + (ONES[n % 10] if n % 10 else "") if n < 100 else ONES[n // 100] + "hundred" + (spell(n % 100) if n % 100 else "") if n < 1000 else str(n)
 def norm(s):
     """A word as compared between the script and what a transcriber writes."""
+    s = re.sub(r"\b80th\b", "eightieth", s) if STORY != "parking" else s
+    if STORY != "parking": s = re.sub(r"\d+", lambda m: spell(int(m[0])), s)
     return re.sub(r"[^a-z0-9]", "", s.lower().replace("neighbor", "neighbour").replace("$80", "eightybucks").replace("80", "eighty").replace("3 ", "three "))
 
 def ends(lv):
