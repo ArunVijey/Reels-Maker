@@ -1,0 +1,41 @@
+import { at } from "./cues";
+import { mood, type Act, type Mood } from "./echo";
+export const REST: Mood = mood({ yaw: -0.62, gx: -0.7, gy: 0.25, lid: 0.1, tilt: 0.04, brow: 0.05, smile: 0.7 });
+const scared = { lid: 0, under: 0, pupil: 0.3, wide: 1, brow: 1.3, tilt: -0.22, bend: 0.5, smile: -0.8, mouth: 0.7 };
+/** Every pose, in order. The timing follows the voice; the poses are pushed further than the 3D ones. */
+export const ACTS: Act = [
+  [0, REST],
+  [at.missingSaid, mood({ yaw: -0.68, gx: -0.8, gy: 0.3, lid: 0, brow: 0.7, pupil: 0.8, wide: 0.25, smile: 0.1, stretch: 0.25, lean: -0.05 }), 0.35],
+  [at.drop + 0.12, mood({ yaw: -0.5, pitch: 0.45, gx: -0.75, gy: -0.8, ...scared, brow: 1.1, tilt: -0.05, wide: 0.8, mouth: 0.6, stretch: 0.4, lx: -240, ly: -300, la: -0.4, rx: 230, ry: -170, ra: 0.5, open: 1, lean: -0.1, hop: 0.05 }), 0.45],
+  [at.destroy - 0.12, mood({ yaw: -0.25, pitch: 0.15, gx: -0.5, gy: 0.75, ...scared, mouth: 0.5, stretch: 0.2, lx: -215, ly: -330, la: -0.25, rx: 215, ry: -330, ra: 0.25, open: 1, fear: 0.5, lean: -0.06 }), 0.45],
+  [at.nasa, mood({ yaw: 0.05, pitch: 0, gx: 0, gy: 0, ...scared, mouth: 0.85, stretch: 0.5, hop: 0.03, lx: -200, ly: -390, la: 0.35, rx: 200, ry: -390, ra: -0.35, open: 0.9, fear: 0.8, sweat: 0.8 }), 0.5],
+  [at.rocketSaid + 0.15, mood({ yaw: 0.02, gx: 0, gy: 0.02, ...scared, wide: 0.85, mouth: 0.6, stretch: 0.1, squash: -0.03, lx: -178, ly: -350, la: 0.5, rx: 178, ry: -350, ra: -0.5, open: 0.7, fear: 0.9, sweat: 1 }), 0.5],
+  [at.hush - 0.5, mood({ yaw: -0.5, gx: -0.5, gy: 0.05, lid: 0.12, smile: 0.4 }), 0.01],
+  [at.hush + 0.02, mood({ yaw: -0.42, gx: -0.75, gy: 0, ...scared, brow: 1.5, stretch: 0.75, hop: 0.06, mouth: 0.8, lx: -262, ly: -330, la: -0.5, rx: 262, ry: -330, ra: 0.5, open: 1.2, fear: 0.7, sweat: 1 }), 0.34],
+  [at.hush + 0.42, mood({ yaw: -0.06, pitch: 0.02, gx: 0, gy: 0.02, ...scared, brow: 1.2, tilt: -0.28, bend: 0.8, pupil: 0.24, mouth: 0.95, smile: -1, squash: -0.02, lx: -150, ly: -262, la: 0.55, rx: 150, ry: -262, ra: -0.55, open: 0.6, fear: 1.2, sweat: 1 }), 0.4],
+  [at.okay + 0.02, mood({ yaw: 0.1, gx: 0.05, gy: 0.05, lid: 0.22, under: 0.42, brow: 0.5, tilt: -0.24, bend: 0.4, pupil: 0.6, mouth: 0.12, smile: 1.5, lx: -225, ly: -190, la: -0.1, rx: 225, ry: -190, ra: 0.1, open: 0.9, sweat: 0.9, fear: 0.12, squash: -0.05 }), 0.42],
+  [at.okaySaid, mood({ yaw: 0.05, gx: 0.02, gy: 0.02, lid: 0.3, under: 0.46, brow: 0.25, tilt: -0.24, bend: 0.4, pupil: 0.6, smile: 1.6, lx: -232, ly: -130, la: -0.05, rx: 232, ry: -130, ra: 0.05, open: 1, sweat: 0.9, squash: -0.09 }), 0.35],
+  [at.okaySaid + 0.36, mood({ yaw: 0.05, gx: -0.95, gy: 0, lid: 0.16, under: 0.34, brow: 0.45, tilt: -0.28, bend: 0.4, pupil: 0.5, smile: 1.3, lx: -225, ly: -150, la: -0.1, rx: 225, ry: -150, ra: 0.1, open: 0.8, sweat: 1 }), 0.16],
+  [at.comp, mood({ yaw: -0.42, roll: -0.1, gx: -0.5, gy: 0, lid: 0.2, under: 0.3, brow: 0.3, tilt: -0.12, pupil: 0.85, smile: 1.4, lean: -0.13, lx: -285, ly: -588, la: -1.7, rx: 205, ry: -100, ra: 0.2, open: 0.6, sweat: 0.4 }), 0.42],
+  [at.cope + 0.02, mood({ yaw: 0.02, roll: -0.07, gx: 0.03, gy: 0, lid: 0.12, under: 0.3, brow: 0.7, tilt: -0.3, bend: 0.5, pupil: 0.5, smile: 1.1, mouth: 0.05, lean: -0.1, lx: -285, ly: -588, la: -1.7, rx: 190, ry: -210, ra: 0.1, open: 0.7, sweat: 0.9 }), 0.4],
+  [at.code, mood({ yaw: -0.35, pitch: -0.3, gx: -0.35, gy: 0.5, lid: 0.04, brow: 0.7, pupil: 0.8, smile: 0.1, stretch: 0.2 }), 0.01],
+  [at.tiny - 0.08, mood({ yaw: -0.4, pitch: -0.5, gx: -0.4, gy: 0.8, lid: 0, brow: 1.1, pupil: 0.9, wide: 0.3, mouth: 0.4, smile: 0.2, stretch: 0.45, lx: -200, ly: -150, la: -0.2, rx: 190, ry: -480, ra: 0.2, open: 0.8 }), 0.45],
+  [at.missing, mood({ yaw: -0.38, pitch: -0.5, gx: -0.4, gy: 0.8, ...scared, brow: 1.4, mouth: 0.9, stretch: 0.6, hop: 0.05, lx: -235, ly: -430, la: -0.4, rx: 235, ry: -430, ra: 0.4, open: 1.2, fear: 0.6 }), 0.36],
+  [at.alarm - 0.02, mood({ yaw: -0.5, gx: -0.8, gy: 0.2, ...scared, mouth: 0.4, wide: 0.6, lx: -230, ly: -260, la: -0.4, rx: 220, ry: -200, ra: 0.3, open: 1, fear: 0.6 }), 0.01],
+  [at.computer, mood({ yaw: -0.58, gx: -0.8, gy: 0.05, ...scared, lean: 0.1, hop: 0.05, stretch: 0.45, lx: -226, ly: -340, la: -0.3, rx: 235, ry: -290, ra: 0.5, open: 1.2, fear: 1, sweat: 1 }), 0.34],
+  [at.sees, mood({ yaw: -0.5, gx: -0.85, gy: -0.3, ...scared, brow: 1.6, lean: 0.2, mouth: 1, stretch: 0.3, squash: -0.04, lx: -185, ly: -400, la: 0.2, rx: 215, ry: -390, ra: 0.1, open: 1.2, fear: 1.2, sweat: 1 }), 0.34],
+  [at.clock - 0.02, mood({ yaw: -0.4, gx: -0.7, gy: 0, ...scared, mouth: 0.6, lx: -170, ly: -380, la: 0.45, rx: 170, ry: -380, ra: -0.45, open: 0.7, fear: 1 }), 0.01],
+  [at.after - 0.16, mood({ yaw: 0.4, pitch: 0.28, gx: 0.75, gy: -0.75, ...scared, brow: 1.0, tilt: 0.3, mouth: 0.25, smile: -1.2, lx: -150, ly: -240, la: 0.5, rx: 262, ry: -215, ra: 0.4, open: 0.8, fear: 0.9, sweat: 1, lean: 0.05 }), 0.45],
+  [at.launch + 0.06, mood({ yaw: 0.34, pitch: 0.2, gx: 0.65, gy: -0.7, lid: 0.45, under: 0.3, brow: 0.45, tilt: 0.36, bend: -0.2, pupil: 0.5, mouth: 0.05, smile: -1.5, lx: -140, ly: -225, la: 0.6, rx: 275, ry: -175, ra: 0.3, open: 0.5, fear: 0.8, sweat: 1, squash: -0.05, lean: 0.07 }), 0.4],
+  [at.loss - 0.02, mood({ stretch: 0.35, lx: -190, ly: -130, rx: 190, ry: -130, open: 0.8, lean: 0.02 }), 0.01],
+  [at.loss + 0.7, mood({ squash: -0.12, stretch: -0.2, roll: 0.05, lx: -178, ly: -48, la: -2.7, rx: 178, ry: -48, ra: 2.7, open: 0.25 }), 1.9],
+  [at.alone - 0.02, mood({ yaw: 0.05, pitch: 0.05, gx: 0, gy: 0.1, lid: 0.36, under: 0.1, brow: 0.75, tilt: -0.34, bend: 0.5, pupil: 1.05, smile: -1.1, squash: -0.06, lx: -175, ly: -52, la: -0.5, rx: 175, ry: -52, ra: 0.5, open: 0.3 }), 0.01],
+  [at.gone + 0.12, mood({ yaw: -0.22, pitch: 0.3, roll: -0.1, gx: -0.4, gy: -0.75, lid: 0.58, under: 0.12, brow: 0.35, tilt: -0.34, bend: 0.6, pupil: 1.1, smile: -1.5, squash: -0.14, stretch: -0.25, lx: -172, ly: -44, la: -0.7, rx: 172, ry: -44, ra: 0.7, open: 0.2, lean: -0.02 }), 1.1],
+  [at.mend - 0.5, mood({ yaw: -0.45, pitch: 0.25, gx: -0.7, gy: -0.75, lid: 0.25, under: 0.1, brow: 0.8, tilt: -0.1, pupil: 1, smile: -0.4, squash: -0.06, lx: -175, ly: -55, la: -0.5, rx: 175, ry: -52, ra: 0.5, open: 0.4 }), 0.5],
+  [at.mend + 0.3, mood({ yaw: -0.66, pitch: -0.05, gx: -0.75, gy: 0.3, lid: 0.12, under: 0.15, brow: 0.3, tilt: 0.16, pupil: 0.95, smile: 0.4, lean: -0.1, rx: 190, ry: -110, open: 0.4 }), 0.5],
+  [at.set, mood({ yaw: -0.5, gx: -0.7, gy: 0.3, lid: 0, under: 0.35, brow: 1.1, pupil: 1.15, wide: 0.4, mouth: 0.6, smile: 1.8, stretch: 0.5, hop: 0.07, lean: -0.04, rx: 235, ry: -330, ra: 0.4, open: 1.1 }), 0.3],
+  [at.check - 0.02, mood({ yaw: 0, gx: 0.02, gy: 0.02, lid: 0.04, under: 0.36, brow: 0.8, pupil: 1.1, wide: 0.15, smile: 1.7, mouth: 0.25, stretch: 0.2, lx: -170, ly: -92, la: -0.5, rx: 212, ry: -110, open: 0.6 }), 0.01],
+  [at.work - 0.12, mood({ yaw: -0.5, gx: -0.75, gy: 0.3, lid: 0.08, under: 0.2, brow: 0.6, pupil: 1, smile: 1.2, lean: -0.08, lx: -170, ly: -92, la: -0.5, rx: 215, ry: -300, ra: 0.2, open: 0.5 }), 0.4],
+  [at.then, mood({ yaw: 0.04, roll: 0.09, gx: 0.02, gy: 0.02, lid: 0.12, under: 0.4, brow: 0.7, tilt: 0.12, pupil: 1.05, smile: 1.7, lx: -170, ly: -92, la: -0.5, rx: 205, ry: -100, open: 0.6 }), 0.4],
+  [at.finalAgain - 0.22, REST, 0.62],
+];

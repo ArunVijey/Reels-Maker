@@ -6,6 +6,7 @@ import { Niche, seconds, type Id } from "./niche/Niche";
 import { Rocket3D } from "./rocket3d/Rocket3D";
 import { TAIL } from "./rocket3d/second";
 import rocketTime from "./rocket3d/timing.json";
+import { Rocket2D } from "./rocket2d/Rocket2D";
 import { DURATION, FPS, Reel } from "./Reel";
 
 export const Root = () => (
@@ -17,5 +18,6 @@ export const Root = () => (
       <Composition key={id} id={`niche-${id}`} component={Niche} width={1080} height={1920} fps={30} durationInFrames={Math.ceil(seconds(id) * 30)} defaultProps={{ id, sound: true }} />
     ))}
     <Composition id="rocket" component={Rocket3D} width={1080} height={1920} fps={60} durationInFrames={Math.ceil((rocketTime.dur + TAIL) * 60)} defaultProps={{ passes: 24, sound: null, words: true }} />
+    <Composition id="rocket2d" component={Rocket2D} width={1080} height={1920} fps={60} durationInFrames={Math.ceil((rocketTime.dur + TAIL) * 60)} defaultProps={{ sound: null, words: true }} />
   </>
 );

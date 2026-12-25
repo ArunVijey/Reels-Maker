@@ -56,6 +56,14 @@ Everything on screen is timed from the spoken words in `src/rocket3d/timing.json
 - **Every post using this music must credit it in the caption**, for example: 'Uprising' by Scott Buckley, released under CC-BY 4.0. www.scottbuckley.com.au
 - Sound effects: `public/sfx/` from sfx-kit (CC0, https://github.com/wyzowl/sfx-kit), and original ones made in `tools/score.py`. Fonts: Archivo and IBM Plex Mono (SIL Open Font License).
 
+### 2D rocket reel
+Finished: `out/rocket/mariner-1-2d.mp4`. The same reel as the 3D one (same words, cuts and sound), drawn as a 1962 space print.
+- Shots and transitions: `src/rocket2d/film.ts`. Objects: `props.ts`. Echo: `echo.ts`, with every pose in `acts.ts`. Moving camera: `stage.ts`. Captions: `Rocket2D.tsx`. Timing comes from `src/rocket3d/timing.json`, so both versions stay in step.
+- Ink and paper: `src/rocket2d/press.ts`. The shots are drawn as separate ink plates (navy, amber, turquoise), then printed on cream paper by a shader. The plates slip out of line as things go wrong. Red is used only for the button.
+- Render: `bash tools/rocket2d.sh OUT.mp4`. Part of it: `bash tools/rocket2d.sh OUT.mp4 rocket/full.wav 1440-1740`. Stills: `tools/frames2d.mjs`.
+- Fonts: Besley, Jost and IBM Plex Mono (SIL Open Font License).
+- Credit for every post: Music: 'Uprising' by Scott Buckley, released under CC-BY 4.0. www.scottbuckley.com.au
+
 ## Set up on a new computer
 Needs Node.js and Python 3.13. Run from this folder, in Git Bash:
 ```bash
