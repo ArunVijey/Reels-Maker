@@ -9,6 +9,8 @@ import rocketTime from "./rocket3d/timing.json";
 import { Rocket2D } from "./rocket2d/Rocket2D";
 import { END as rocket2dEnd } from "./rocket2d/cues";
 import { DURATION, FPS, Reel } from "./Reel";
+import { Parkour } from "./story/Parkour";
+import { FRAMES as parkourFrames } from "./story/cues";
 
 export const Root = () => (
   <>
@@ -20,5 +22,6 @@ export const Root = () => (
     ))}
     <Composition id="rocket" component={Rocket3D} width={1080} height={1920} fps={60} durationInFrames={Math.ceil((rocketTime.dur + TAIL) * 60)} defaultProps={{ passes: 24, sound: null, words: true }} />
     <Composition id="rocket2d" component={Rocket2D} width={1080} height={1920} fps={60} durationInFrames={Math.ceil(rocket2dEnd * 60)} defaultProps={{ sound: null, words: true }} />
+    <Composition id="parkour" component={Parkour} width={1080} height={1920} fps={60} durationInFrames={parkourFrames} defaultProps={{ sound: null }} />
   </>
 );

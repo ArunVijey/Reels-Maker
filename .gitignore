@@ -3,3 +3,6 @@ node_modules/
 tools/venv/
 tools/models/
 __pycache__/
+# Raw gameplay (README step 4 makes it again) and the rejected first version
+public/story/clip.mp4
+out/story/parking-spot-old-voice.mp4

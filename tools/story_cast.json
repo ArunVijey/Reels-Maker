@@ -1,0 +1,4 @@
+{
+ "about": "Chosen takes for the parking story: take, extra silence before it (seconds), loudness change (dB). Chosen on the measures from story_takes.py. Takes 20-59 are halves cut from two-line takes.",
+ "lines": [["00_20", 0, 0.5], ["01_15", 0.28, -1], ["02_46", 0, 0], ["03_6", 0, 0], ["04_69", 0, 0], ["05_67", 0, -0.5], ["06_33", 0, -1], ["07_42", 0, 0], ["08_65", 0.06, 0], ["09_5", 0, -0.5], ["10_6", 0, 0], ["11_6", 0, -1.5], ["12_5", 0.5, 0], ["13_14", 0.15, 1], ["14_70", 0.3, 0.5]]
+}

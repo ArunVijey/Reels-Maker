@@ -65,6 +65,21 @@ Finished: `out/rocket/mariner-1-2d-voxcpm.mp4`, drawn as a 1962 space print and 
 - Fonts: Besley, Jost and IBM Plex Mono (SIL Open Font License).
 - Credit for every post: Music: 'Uprising' by Scott Buckley, released under CC-BY 4.0. www.scottbuckley.com.au
 
+### Parking story reel
+Finished: `out/story/parking-spot.mp4`, with the post caption and credits in `out/story/caption.txt`. A Reddit-style story over Minecraft parkour (composition `parkour`, `src/story/`).
+1. Words and direction: `tools/story_lines.py`. The narrator copies `tools/voices/p363.wav` (VoxCPM2), sped up 1.18x. Act the lines: `tools/models/venv-voxcpm/Scripts/python tools/story_act.py`, then `... tools/story_act.py pairs` and `tools/venv/Scripts/python tools/story_split.py` (short lines acted two at a time hold the voice better).
+2. Measure the takes: `tools/venv/Scripts/python tools/join_takes.py listen story`, then `tools/models/venv-chatter/Scripts/python tools/story_takes.py` (includes how much each take sounds like the approved sample, `tools/voices/p363-approved.wav`). Chosen takes and pauses: `tools/story_cast.json`. It also uses takes from extra runs (`--extra`, `--from=K`), so make those before joining. Extra runs used: `story_act.py 1 4 6 8 12 --extra`, `story_act.py 13 --extra`, `story_act.py 4 5 8 14 --from=60`. The takes are not in git, and two-line takes made before a direction was last edited will not come out exactly the same again.
+3. Join and time: `tools/venv/Scripts/python tools/story_join.py`, `tools/models/venv-chatter/Scripts/python tools/align.py parking`, `tools/venv/Scripts/python tools/story_join.py copy`. Lines far faster than the sample are eased back (`CAP` in `story_join.py`).
+4. Footage (full source stays in the ignored `tools/models/story-source/`): `yt-dlp -f 299 -o tools/models/story-source/parkour.mp4 https://youtu.be/3m6zubSVaeg`, then `npx remotion ffmpeg -ss 282.5 -i tools/models/story-source/parkour.mp4 -t 42.6 -an -r 60 -c:v libx264 -preset slow -crf 23 -g 30 -pix_fmt yuv420p public/story/clip.mp4`.
+5. Sound: save https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sneaky%20Snitch.mp3 as `tools/models/story-music/sneaky.mp3`, then `tools/venv/Scripts/python tools/story_mix.py`.
+6. Render: `bash tools/story.sh`. Stills: `node tools/story_frames.mjs OUTDIR 0 5 29`. Captions (which words share a line): `src/story/cues.ts`.
+
+- Gameplay by GameplaysForFree: https://youtu.be/3m6zubSVaeg, licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/, edited from the original (cut from second 282.5 on, muted, darkened).
+- Music: "Sneaky Snitch" by Kevin MacLeod (incompetech.com), CC BY 4.0: https://creativecommons.org/licenses/by/4.0/. Track page: https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100772
+- Voice: speaker p363 of the VCTK Corpus (CSTR, University of Edinburgh), CC BY 4.0: https://creativecommons.org/licenses/by/4.0/, synthesised with VoxCPM2 (Apache 2.0). `tools/voices/p363.wav` is the reference clip from that corpus.
+- Effects: `public/sfx/` pop, whoosh-slow-soft, thud (sfx-kit, CC0). Fonts: Montserrat and Inter (SIL Open Font License). The forum and username on the card are invented.
+- **Every post must carry all three credits in `out/story/caption.txt`.**
+
 ## Set up on a new computer
 Needs Node.js and Python 3.13. Run from this folder, in Git Bash:
 ```bash
